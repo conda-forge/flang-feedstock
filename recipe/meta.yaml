@@ -1,4 +1,8 @@
 {% set version = "23.1.7" %}
+{% set major_ver = version.split('.')[0] %}
+{% set triple_arch = "x86_64" if x86_64 else "aarch64" %}
+{% set triple_os = "pc-windows-msvc" if win else "conda-linux-gnu" %}
+{% set target_triple = triple_arch ~ "-" ~ triple_os %}
 
 package:
   name: flang-split
@@ -11,7 +15,7 @@ source:
 build:
   number: 0
   # intentionally only windows (main target) & linux (debuggability)
-  skip: true  # [osx]
+  skip: true  # [not linux]
 
 requirements:
   build:
@@ -61,6 +65,7 @@ outputs:
     test:
       commands:
         - test -f $PREFIX/bin/flang                     # [linux]
+        - test -f $PREFIX/lib/clang/{{ major_ver }}/finclude/flang/{{ target_triple }}/__fortran_type_info.mod  # [linux]
         - if not exist %LIBRARY_BIN%\flang.exe exit 1   # [win]
 
 about:
